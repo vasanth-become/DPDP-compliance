@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPDP Consent Widget Generator — India</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07070f;--surface:#0f0f1a;--surface2:#16162a;--surface3:#1e1e30;
+  --border:#252538;--border2:#2e2e48;
+  --accent:#7c5ef0;--accent2:#5e4bd4;--accent-glow:rgba(124,94,240,0.15);
+  --text:#e8e8f4;--muted:#8080a0;--muted2:#6060808;
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --radius:14px;--radius-sm:10px;--radius-xs:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.header{padding:22px 48px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(7,7,15,0.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#a78bfa);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 0 24px rgba(124,94,240,0.4)}
+.header h1{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.header p{font-size:12px;color:var(--muted);margin-top:1px}
+.badge{background:linear-gradient(135deg,rgba(124,94,240,0.2),rgba(167,139,250,0.2));border:1px solid rgba(124,94,240,0.3);color:#a78bfa;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.8px}
+.header-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success)}
+
+/* HERO INPUT */
+.hero{padding:60px 48px 48px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(124,94,240,0.08),transparent)}
+.hero h2{font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;background:linear-gradient(135deg,#e8e8f4,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:16px;color:var(--muted);max-width:520px;margin:0 auto 36px;line-height:1.6}
+.url-form{display:flex;gap:12px;max-width:620px;margin:0 auto;align-items:stretch}
+.url-input-wrap{flex:1;position:relative}
+.url-input-wrap .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:16px;opacity:0.5}
+.url-input{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--radius);padding:16px 16px 16px 44px;font-size:15px;color:var(--text);outline:none;transition:all 0.2s}
+.url-input:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 4px var(--accent-glow)}
+.url-input::placeholder{color:var(--muted)}
+.gen-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:var(--radius);padding:16px 28px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:all 0.2s;box-shadow:0 4px 20px rgba(124,94,240,0.4)}
+.gen-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 28px rgba(124,94,240,0.5)}
+.gen-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none}
+.examples{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.examples span{font-size:12px;color:var(--muted)}
+.example-chip{font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--muted);cursor:pointer;transition:all 0.2s}
+.example-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+/* PROGRESS */
+.progress-wrap{max-width:620px;margin:24px auto 0;display:none}
+.progress-steps{display:flex;gap:0;position:relative}
+.progress-steps::before{content:'';position:absolute;top:14px;left:14px;right:14px;height:2px;background:var(--border2)}
+.progress-fill{content:'';position:absolute;top:14px;left:14px;height:2px;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width 0.6s ease;width:0}
+.p-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1}
+.p-dot{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.3s}
+.p-dot.active{border-color:var(--accent);background:var(--accent-glow);box-shadow:0 0 12px var(--accent)}
+.p-dot.done{border-color:var(--success);background:rgba(34,197,94,0.15);color:var(--success)}
+.p-label{font-size:10px;color:var(--muted);text-align:center;max-width:80px}
+.p-step.current .p-label{color:var(--text)}
+.status-msg{text-align:center;font-size:13px;color:var(--muted);margin-top:16px;min-height:20px}
+.status-msg.error{color:#f87171}
+
+/* RESULTS */
+.results{padding:0 48px 60px;max-width:1400px;margin:0 auto;display:none}
+.results-grid{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+@media(max-width:1024px){.results-grid{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-hdr h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.card-body{padding:20px}
+
+/* BRAND CARD */
+.brand-hero{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.brand-logo{width:52px;height:52px;border-radius:12px;object-fit:contain;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex-shrink:0;border:1px solid var(--border)}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:-0.3px}
+.brand-tagline{font-size:12px;color:var(--muted);margin-top:2px}
+.brand-url{font-size:11px;color:var(--accent);margin-top:2px}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:5px;font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--muted)}
+.swatch{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,0.1);flex-shrink:0}
+
+/* CATEGORY CARD */
+.cat-banner{border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:14px;border:1px solid var(--border2)}
+.cat-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.cat-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.conf-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.conf-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.conf-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a78bfa);border-radius:3px;transition:width 1s ease}
+.conf-label{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* GROUP PILLS */
+.group-pills{display:flex;flex-wrap:wrap;gap:6px}
+.group-pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid}
+
+/* PREVIEW TABS */
+.tabs{display:flex;gap:2px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:20px}
+.tab{flex:1;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.2s;text-align:center}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,0.5)}
+
+/* PREVIEW AREA */
+.preview-stage{background:#f0f0f8;border-radius:var(--radius);min-height:460px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.preview-bg{position:absolute;inset:0;background:linear-gradient(135deg,#e8e8f8 0%,#f4f0ff 50%,#eef4ff 100%)}
+.preview-placeholder{text-align:center;color:#aaa;font-size:13px;z-index:1;position:relative}
+.preview-placeholder .icon{font-size:36px;margin-bottom:8px;opacity:0.4}
+
+/* LANG SWITCHER */
+.lang-strip{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.lang-btn{font-size:10px;font-weight:600;padding:3px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all 0.15s}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* EMBED CODE */
+.code-wrap{background:#080814;border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-family:'SF Mono',Consolas,monospace;font-size:11px;color:#8899cc;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;line-height:1.7}
+.code-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:var(--radius-xs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 2px 12px rgba(124,94,240,0.3)}
+.btn-accent:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* SPINNER */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* WIDGET PREVIEW STYLES */
+.w-banner{position:absolute;bottom:16px;right:16px;width:285px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.16);padding:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;z-index:10}
+.w-banner-hdr{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.w-banner-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.w-banner-title{font-size:12.5px;font-weight:700;color:#111;line-height:1.3}
+.w-banner-body{font-size:10.5px;color:#555;line-height:1.55;margin-bottom:11px}
+.w-toggles{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+.w-tpill{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:600;padding:4px 9px;border-radius:20px;border:1.5px solid;cursor:pointer;transition:all 0.18s;user-select:none;line-height:1}
+.w-tpill .sw{position:relative;width:22px;height:13px;border-radius:7px;flex-shrink:0;transition:background 0.2s}
+.w-tpill .sw .k{position:absolute;top:1.5px;width:10px;height:10px;background:#fff;border-radius:50%;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.w-tpill .ic{width:13px;height:13px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:800;flex-shrink:0;color:#fff}
+.w-btns{display:flex;gap:5px}
+.w-btn{flex:1;padding:8px 4px;border-radius:9px;font-size:9.5px;font-weight:700;border:none;cursor:pointer;text-align:center;transition:opacity 0.2s}
+.w-btn:hover{opacity:0.85}
+.w-powered{margin-top:8px;font-size:8.5px;color:#bbb;text-align:center}
+
+/* MODAL PREVIEW */
+.w-modal-wrap{position:absolute;inset:12px;background:#fff;border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,0.2);display:flex;flex-direction:column;overflow:hidden;z-index:20}
+.w-mhdr{padding:16px 18px 12px;border-bottom:1px solid #f0f0f0;flex-shrink:0}
+.w-mhdr-top{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.w-mhdr-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.w-mhdr h3{font-size:13px;font-weight:700;color:#111}
+.w-mhdr p{font-size:10px;color:#666;line-height:1.45}
+.w-trust{display:flex;align-items:center;gap:5px;font-size:9.5px;color:#555;background:#f4f3ff;border:1px solid #e0dcff;padding:6px 9px;border-radius:8px;margin-top:7px}
+.w-mbody{overflow-y:auto;flex:1;padding:10px 12px}
+.w-row{border:1px solid #f0f0f0;border-radius:11px;margin-bottom:7px;overflow:hidden}
+.w-row-top{display:flex;align-items:center;gap:6px;padding:9px 11px;cursor:pointer;background:#fff;transition:background 0.15s}
+.w-row-top:hover{background:#fafafa}
+.w-tag{font-size:8px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:0.3px;flex-shrink:0}
+.w-script-tag{font-size:8px;background:#f3f4f6;color:#555;padding:2px 6px;border-radius:7px;flex-shrink:0}
+.w-row-space{flex:1}
+.w-always{font-size:8.5px;color:#999;font-style:italic;margin-right:4px}
+.w-toggle{width:34px;height:19px;border-radius:10px;flex-shrink:0;position:relative;cursor:pointer;transition:background 0.2s}
+.w-toggle .k{position:absolute;top:2.5px;width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);transition:left 0.2s}
+.w-chevron{font-size:10px;color:#ccc;margin-left:4px;transition:transform 0.2s}
+.w-detail{padding:10px 12px 12px;background:#fafafa;border-top:1px solid #f0f0f0}
+.w-detail-desc{font-size:10px;color:#555;line-height:1.5;margin-bottom:8px}
+.w-vendors-title{font-size:8.5px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px}
+.w-vendor-table{width:100%;border-collapse:collapse;font-size:9.5px}
+.w-vendor-table td{padding:4px 0;border-bottom:1px solid #f0f0f0;color:#444}
+.w-vendor-table tr:last-child td{border-bottom:none}
+.w-vcount{background:#eee;color:#555;font-size:8px;padding:1px 5px;border-radius:6px;font-weight:600;margin-left:5px}
+.w-ext{color:#bbb;font-size:11px}
+.w-dp-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.w-dp{font-size:9px;background:#f0f0f0;color:#555;padding:3px 7px;border-radius:7px}
+.w-mfoot{padding:11px 14px;border-top:1px solid #f0f0f0;display:flex;gap:7px;flex-shrink:0}
+.w-mfbtn{flex:1;padding:9px;border-radius:9px;font-size:10px;font-weight:700;cursor:pointer;border:none;transition:opacity 0.2s}
+.w-mfbtn:hover{opacity:0.85}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">🛡️</div>
+    <div>
+      <h1>DPDP Consent Widget Generator <span class="badge">INDIA</span></h1>
+      <p>Generate DPDP Act 2023 compliant consent widgets for Indian D2C brands</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span>Powered by Claude AI</span>
+  </div>
+</header>
+
+<!-- HERO INPUT -->
+<section class="hero">
+  <h2>Generate your consent widget</h2>
+  <p>Enter any Indian D2C website URL. We'll analyse the brand, classify data practices under DPDP Act 2023, and generate a branded consent widget in 10 Indian languages.</p>
+
+  <div class="url-form">
+    <div class="url-input-wrap">
+      <span class="icon">🔗</span>
+      <input class="url-input" type="text" id="urlInput" placeholder="https://mamaearth.in" />
+    </div>
+    <button class="gen-btn" id="genBtn" onclick="generate()">
+      <span>✨</span> Generate Widget
+    </button>
+  </div>
+
+  <div class="examples">
+    <span>Try:</span>
+    <span class="example-chip" onclick="setUrl('https://mamaearth.in')">mamaearth.in</span>
+    <span class="example-chip" onclick="setUrl('https://thebodyshop.in')">thebodyshop.in</span>
+    <span class="example-chip" onclick="setUrl('https://bewakoof.com')">bewakoof.com</span>
+    <span class="example-chip" onclick="setUrl('https://purplle.com')">purplle.com</span>
+    <span class="example-chip" onclick="setUrl('https://nykaa.com')">nykaa.com</span>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-steps">
+      <div class="progress-fill" id="progressFill"></div>
+      <div class="p-step" id="ps1"><div class="p-dot" id="pd1">1</div><div class="p-label">Fetching website</div></div>
+      <div class="p-step" id="ps2"><div class="p-dot" id="pd2">2</div><div class="p-label">Brand analysis</div></div>
+      <div class="p-step" id="ps3"><div class="p-dot" id="pd3">3</div><div class="p-label">10 languages</div></div>
+      <div class="p-step" id="ps4"><div class="p-dot" id="pd4">4</div><div class="p-label">Building widget</div></div>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results" id="results">
+  <div class="results-grid">
+
+    <!-- LEFT: Brand + Category -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Brand Card -->
+      <div class="card" id="brandCard">
+        <div class="card-hdr"><h3>Brand Analysis</h3></div>
+        <div class="card-body" id="brandBody"></div>
+      </div>
+
+      <!-- Category Card -->
+      <div class="card" id="catCard">
+        <div class="card-hdr"><h3>DPDP Category</h3></div>
+        <div class="card-body" id="catBody"></div>
+      </div>
+
+      <!-- Data Groups -->
+      <div class="card" id="groupsCard">
+        <div class="card-hdr"><h3>Data Groups</h3></div>
+        <div class="card-body" id="groupsBody"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Preview + Code -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Preview -->
+      <div class="card">
+        <div class="card-hdr">
+          <h3>Live Preview</h3>
+          <div class="lang-strip" id="langStrip"></div>
+        </div>
+        <div class="card-body">
+          <div class="tabs">
+            <button class="tab active" id="tabBanner" onclick="switchTab('banner',this)">📋 Banner</button>
+            <button class="tab" id="tabModal" onclick="switchTab('modal',this)">⚙️ Modal</button>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <div class="preview-bg"></div>
+            <div class="preview-placeholder"><div class="icon">🛡️</div><div>Preview loads after generation</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Embed Code -->
+      <div class="card">
+        <div class="card-hdr"><h3>Embed Code</h3><span style="font-size:11px;color:var(--muted)">Paste before &lt;/body&gt;</span></div>
+        <div class="card-body">
+          <div class="code-wrap" id="codeWrap"><!-- generated code appears here --></div>
+          <div class="code-actions">
+            <button class="btn btn-ghost" onclick="copyCode()">📋 Copy Code</button>
+            <button class="btn btn-ghost" onclick="dlJs()">⬇️ Download .js</button>
+            <button class="btn btn-ghost" onclick="dlHtml()">⬇️ Download Test Page</button>
+            <button class="btn btn-accent" onclick="generate()">↺ Regenerate</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+// ====================================================================
+// DPDP RULES (all 13 categories inlined)
+// ====================================================================
+const DPDP_RULES = {
+  fashion:{displayName:"Fashion & Apparel",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders, manage payments, and handle returns. Cannot be disabled.",necessary:true,dataPoints:["Name & contact details","Shipping address","Payment confirmation","Order ID & history"]},{id:"functional",label:"Functional",description:"Saves your size preferences, wishlist, and recently viewed items for a smoother experience.",necessary:false,dataPoints:["Size & fit preferences","Saved addresses","Wishlist & saved items","Recently viewed products"]},{id:"analytics",label:"Analytics",description:"Helps us understand how you browse so we can improve the experience.",necessary:false,dataPoints:["Pages visited & time spent","Product clicks & scroll depth","Search queries","Device & browser type"]},{id:"marketing",label:"Marketing",description:"Used to send you personalized offers, style recommendations, and targeted ads.",necessary:false,dataPoints:["Purchase history","Brand & style preferences","Email open & click behaviour","Ad interaction data"]}]},
+  skincare_beauty:{displayName:"Skincare & Beauty",purposeGroups:[{id:"essential",label:"Essential",description:"Required to place orders, process payments, and manage returns. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history"]},{id:"skin_profile",label:"Skin Profile (Sensitive)",description:"Your skin type, concerns, and allergy data. Classified as sensitive under DPDP Act 2023 — used only for product safety and recommendations.",necessary:false,dataPoints:["Skin type (oily, dry, combination)","Skin concerns (acne, pigmentation, etc.)","Known allergies & sensitivities","Skin tone & undertone"]},{id:"analytics",label:"Analytics",description:"Understands how you interact with the site to improve product discovery.",necessary:false,dataPoints:["Products browsed & time spent","Search terms used","Routine builder interactions","Device & location (city-level)"]},{id:"marketing",label:"Marketing",description:"Personalised offers, restock alerts, and skincare tips based on your profile.",necessary:false,dataPoints:["Purchase history","Skin profile for targeting","Email/SMS engagement data","Repurchase cycle tracking"]}]},
+  food_beverage:{displayName:"Food & Beverage",purposeGroups:[{id:"essential",label:"Essential",description:"Required to accept and deliver your order. Cannot be disabled.",necessary:true,dataPoints:["Name, phone & email","Delivery address","Order details & payment confirmation","Real-time location during delivery"]},{id:"dietary",label:"Dietary Profile (Sensitive)",description:"Allergen and dietary restriction data. Treated as sensitive under DPDP Act 2023 — used only for food safety.",necessary:false,dataPoints:["Allergens (nuts, dairy, gluten, etc.)","Dietary preferences (veg, vegan, Jain, etc.)","Religious dietary restrictions","Health-based restrictions (diabetic, low-sodium, etc.)"]},{id:"analytics",label:"Analytics",description:"Tracks ordering patterns to improve delivery speed and menu relevance.",necessary:false,dataPoints:["Order frequency & timing","Cuisine & item preferences","Search & filter behaviour","Delivery location history"]},{id:"marketing",label:"Marketing",description:"Sends you personalised deals, restaurant recommendations, and reorder reminders.",necessary:false,dataPoints:["Order history for targeting","Push notification engagement","Promotional offer responses","Referral programme participation"]}]},
+  electronics:{displayName:"Electronics & Technology",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders, manage warranties, and handle returns.",necessary:true,dataPoints:["Name, email & phone","Shipping address","Order ID & invoice","Payment confirmation"]},{id:"warranty",label:"Warranty & Service",description:"Device identifiers needed to register warranty and coordinate authorised service.",necessary:false,dataPoints:["Serial number / IMEI","Purchase date & invoice","Authorised service centre routing","Repair history"]},{id:"analytics",label:"Analytics",description:"Tracks how you discover and compare products to improve the shopping experience.",necessary:false,dataPoints:["Products compared & viewed","Spec filter usage","Search terms","Time spent on product pages"]},{id:"marketing",label:"Marketing",description:"Sends price drop alerts, deal notifications, and upgrade recommendations.",necessary:false,dataPoints:["Purchase & search history","Price alert preferences","Email & notification engagement","Ad click data"]}]},
+  kids_toys:{displayName:"Kids & Toys",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders and ensure product age-appropriateness. Parent/guardian consent mandatory.",necessary:true,dataPoints:["Parent/guardian name & contact","Delivery address","Payment confirmation","Child's age range (for safety filtering)"]},{id:"functional",label:"Functional",description:"Saves gift lists and age-based preferences for a better shopping experience.",necessary:false,dataPoints:["Wishlist & gift registry","Age group preferences","Previously purchased items"]},{id:"analytics",label:"Analytics",description:"Anonymised data to understand popular toy categories and improve product curation.",necessary:false,dataPoints:["Category browsing patterns (anonymised)","Search terms","Device type"]},{id:"marketing",label:"Marketing",description:"New arrivals, seasonal sales, and age-appropriate product alerts — with parent consent only.",necessary:false,dataPoints:["Purchase history","Age-group preferences","Email engagement data"]}]},
+  health_wellness:{displayName:"Health & Wellness",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process and deliver orders. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history"]},{id:"health_profile",label:"Health Profile (Sensitive)",description:"Health goals, conditions, and fitness data. Special category under DPDP Act 2023 — never shared with third parties.",necessary:false,dataPoints:["Health goals (weight loss, muscle gain, etc.)","Medical conditions (if disclosed)","Current medications (if disclosed)","Fitness level & activity data"]},{id:"analytics",label:"Analytics",description:"Anonymised usage data to improve product recommendations and content.",necessary:false,dataPoints:["Product pages visited","Content engagement","Search terms","Device type"]},{id:"marketing",label:"Marketing",description:"Personalised health tips, supplement reminders, and product offers.",necessary:false,dataPoints:["Purchase history","Health goals for targeting","Email & notification engagement","Subscription cycle data"]}]},
+  finance:{displayName:"Finance & Insurance",purposeGroups:[{id:"essential",label:"Essential (Regulatory)",description:"Mandated by RBI, SEBI, and IRDAI. Required for KYC, AML compliance, and fraud prevention. Cannot be disabled.",necessary:true,dataPoints:["Name, DOB & address (KYC)","PAN number","Aadhaar (last 4 digits)","Bank account / IFSC for disbursals"]},{id:"credit",label:"Credit Assessment",description:"Used to evaluate your eligibility for financial products. Shared with credit bureaus as per RBI mandate.",necessary:false,dataPoints:["Income & employment details","Credit score (CIBIL/Experian pull)","Existing loan & EMI obligations","Bank statement analysis"]},{id:"analytics",label:"Analytics",description:"Anonymised data to improve product offerings and application flows.",necessary:false,dataPoints:["Application journey drop-offs","Feature usage patterns","Device & session data"]},{id:"marketing",label:"Marketing",description:"Personalised product offers based on your financial profile — with explicit consent only.",necessary:false,dataPoints:["Financial product preferences","Eligibility-based targeting","Email & notification engagement"]}]},
+  general_ecommerce:{displayName:"General E-commerce",purposeGroups:[{id:"essential",label:"Essential",description:"Required for order processing, payments, and account management. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history & invoices"]},{id:"functional",label:"Functional",description:"Remembers your preferences, saved addresses, and wishlist for a smoother experience.",necessary:false,dataPoints:["Saved addresses","Wishlist & saved carts","Language & currency preferences","Recently viewed items"]},{id:"analytics",label:"Analytics",description:"Anonymised data to understand shopping patterns and improve the platform.",necessary:false,dataPoints:["Pages visited & time spent","Search queries","Category & product interactions","Device type & location (city)"]},{id:"marketing",label:"Marketing",description:"Personalised product recommendations, offers, and retargeting ads.",necessary:false,dataPoints:["Purchase & browsing history","Price alert preferences","Email & notification engagement","Ad interaction data"]}]},
+  travel:{displayName:"Travel & Hospitality",purposeGroups:[{id:"essential",label:"Essential",description:"Required to confirm bookings and comply with travel regulations. Cannot be disabled.",necessary:true,dataPoints:["Name & passport / ID details","Travel dates & destinations","Contact for travel alerts","Payment confirmation"]},{id:"traveller_profile",label:"Traveller Preferences",description:"Seat preferences, meal choices, and loyalty programme data for a better travel experience.",necessary:false,dataPoints:["Seat & cabin preferences","Meal type preferences","Accessibility requirements","Frequent flyer / loyalty numbers"]},{id:"analytics",label:"Analytics",description:"Anonymised booking patterns to improve search and pricing tools.",necessary:false,dataPoints:["Search & filter behaviour","Booking funnel drop-offs","Device & session data"]},{id:"marketing",label:"Marketing",description:"Personalised travel deals, price alerts, and destination recommendations.",necessary:false,dataPoints:["Travel history for targeting","Price alert preferences","Email & notification engagement"]}]},
+  home_furniture:{displayName:"Home & Furniture",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders, schedule delivery, and manage installations. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Precise delivery address","Payment confirmation","Order & warranty records"]},{id:"home_profile",label:"Home Profile",description:"Room dimensions and style preferences to help you visualise products in your space.",necessary:false,dataPoints:["Room dimensions & layout","Interior style preferences","Colour palette preferences","AR/room visualisation session data"]},{id:"analytics",label:"Analytics",description:"Anonymised data to improve product discovery and room planning tools.",necessary:false,dataPoints:["Products viewed & time on page","Room planner usage","Search & filter behaviour","Device type"]},{id:"marketing",label:"Marketing",description:"New collection launches, style inspiration, and personalised offers.",necessary:false,dataPoints:["Purchase & browsing history","Style preference signals","Email & notification engagement"]}]},
+  lifestyle_gifting:{displayName:"Lifestyle, Fragrance & Gifting",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders, handle payments, and manage returns. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history"]},{id:"functional",label:"Functional",description:"Saves your gifting preferences, wishlists, and subscription settings.",necessary:false,dataPoints:["Wishlist & saved items","Gift message history","Subscription preferences","Saved addresses"]},{id:"analytics",label:"Analytics",description:"Anonymised data to improve product discovery and content relevance.",necessary:false,dataPoints:["Products viewed & time spent","Search queries","Collection interactions","Device type"]},{id:"marketing",label:"Marketing",description:"Personalised offers, new launch alerts, and occasion-based gifting reminders.",necessary:false,dataPoints:["Purchase history","Occasion & gifting preferences","Email & notification engagement","Repurchase cycle"]}]},
+  pets:{displayName:"Pets & Pet Care",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders and deliver products. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history"]},{id:"pet_profile",label:"Pet Profile",description:"Your pet's species, breed, age, and health notes — used only to recommend safe products.",necessary:false,dataPoints:["Pet name & species","Breed & age","Weight & size","Known health conditions or allergies"]},{id:"analytics",label:"Analytics",description:"Anonymised data to improve product curation and subscription management.",necessary:false,dataPoints:["Products browsed","Search queries","Subscription patterns","Device type"]},{id:"marketing",label:"Marketing",description:"Auto-replenishment reminders, new product alerts, and personalised deals.",necessary:false,dataPoints:["Purchase history","Pet profile for targeting","Email & notification engagement","Subscription cycle data"]}]},
+  sports_fitness:{displayName:"Sports & Fitness",purposeGroups:[{id:"essential",label:"Essential",description:"Required to process orders and manage your account. Cannot be disabled.",necessary:true,dataPoints:["Name, email & phone","Delivery address","Payment confirmation","Order history"]},{id:"fitness_profile",label:"Fitness Profile",description:"Your fitness goals and body measurements for accurate sizing and supplement recommendations.",necessary:false,dataPoints:["Height, weight & body type","Fitness goals (strength, endurance, weight loss)","Activity level","Preferred sports/training type"]},{id:"analytics",label:"Analytics",description:"Anonymised data to improve product curation and content.",necessary:false,dataPoints:["Products browsed","Search queries","Category interactions","Device type"]},{id:"marketing",label:"Marketing",description:"New gear launches, training content, and personalised deals based on your sport.",necessary:false,dataPoints:["Purchase & activity history","Fitness goals for targeting","Email & notification engagement"]}]}
+};
+
+const VENDORS_MAP = {
+  essential:[{n:"Shopify",c:4},{n:"Razorpay",c:2},{n:"Cloudflare",c:1}],
+  analytics:[{n:"Google Analytics [4]",c:4},{n:"Meta Pixel",c:2},{n:"Hotjar",c:2}],
+  marketing:[{n:"Klaviyo",c:3},{n:"Google Ads",c:2},{n:"Meta Ads",c:2}],
+  functional:[{n:"Intercom",c:2},{n:"Google Maps",c:1},{n:"YouTube",c:1}],
+  skin_profile:[{n:"Internal systems only",c:1}],
+  dietary:[{n:"Internal systems only",c:1}],
+  health_profile:[{n:"Internal systems only",c:1}],
+  credit:[{n:"CIBIL",c:2},{n:"Experian India",c:2}],
+  warranty:[{n:"Manufacturer Portal",c:1},{n:"ServiceCRM",c:2}],
+  traveller_profile:[{n:"Airline GDS Systems",c:3},{n:"Hotel APIs",c:2}],
+  home_profile:[{n:"Internal systems only",c:1}],
+  pet_profile:[{n:"Internal systems only",c:1}],
+  fitness_profile:[{n:"Internal systems only",c:1}]
+};
+
+const TAG_COLORS = {
+  essential:{bg:"#dcfce7",text:"#166534"},
+  analytics:{bg:"#dbeafe",text:"#1e40af"},
+  marketing:{bg:"#fce7f3",text:"#9d174d"},
+  functional:{bg:"#fef9c3",text:"#854d0e"},
+  skin_profile:{bg:"#ffe4e6",text:"#9f1239"},
+  dietary:{bg:"#ffe4e6",text:"#9f1239"},
+  health_profile:{bg:"#ffe4e6",text:"#9f1239"},
+  credit:{bg:"#f3e8ff",text:"#6b21a8"},
+  warranty:{bg:"#e0f2fe",text:"#0369a1"},
+  traveller_profile:{bg:"#fef3c7",text:"#92400e"},
+  home_profile:{bg:"#f0fdf4",text:"#166534"},
+  pet_profile:{bg:"#fdf4ff",text:"#86198f"},
+  fitness_profile:{bg:"#fff7ed",text:"#9a3412"}
+};
+
+const LANG_LIST = [
+  ['en','EN'],['hi','हि'],['bn','বা'],['te','తె'],['mr','म'],
+  ['ta','த'],['gu','ગ'],['kn','ಕ'],['ml','മ'],['pa','ਪ'],['or','ଓ']
+];
+
+// ====================================================================
+// STATE
+// ====================================================================
+const S = {
+  brand: null, category: null, rules: null,
+  translations: null, embedCode: '',
+  activeTab: 'banner', activeLang: 'en',
+  toggles: {}, expandedRow: null
+};
+
+// ====================================================================
+// HELPERS
+// ====================================================================
+function setUrl(u){ document.getElementById('urlInput').value = u; }
+
+function setStep(n){
+  const fills = [0, 0, 33, 66, 100];
+  document.getElementById('progressFill').style.width = fills[n] + '%';
+  for(let i=1;i<=4;i++){
+    const dot = document.getElementById('pd'+i);
+    const step = document.getElementById('ps'+i);
+    if(i < n){ dot.className='p-dot done'; dot.textContent='✓'; step.className='p-step'; }
+    else if(i === n){ dot.className='p-dot active'; dot.textContent=i; step.className='p-step current'; }
+    else{ dot.className='p-dot'; dot.textContent=i; step.className='p-step'; }
+  }
+}
+
+function setStatus(msg, isError=false){
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = 'status-msg' + (isError?' error':'');
+}
+
+// ====================================================================
+// GENERATE
+// ====================================================================
+async function generate(){
+  let url = document.getElementById('urlInput').value.trim();
+  if(!url){ setStatus('Please enter a website URL', true); return; }
+  if(!url.startsWith('http')) url = 'https://' + url;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Generating…';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+
+  try {
+    // Step 1
+    setStep(1); setStatus('Fetching and analysing website…');
+
+    const analyzeRes = await fetch('/.netlify/functions/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    const analysis = await analyzeRes.json();
+    if(analysis.error) throw new Error(analysis.error);
+
+    // Step 2
+    setStep(2); setStatus('Brand identified: ' + analysis.brand.name + ' · ' + (DPDP_RULES[analysis.category]?.displayName || analysis.category));
+
+    S.brand = analysis.brand;
+    S.category = analysis.category;
+    S.rules = DPDP_RULES[analysis.category] || DPDP_RULES.general_ecommerce;
+    S.rules.category = analysis.category;
+    S.rules.confidence = analysis.confidence;
+    S.rules.websiteDescription = analysis.websiteDescription;
+
+    // Init toggles
+    S.toggles = {};
+    S.rules.purposeGroups.forEach(g => { S.toggles[g.id] = true; });
+
+    // Step 3
+    setStep(3); setStatus('Generating consent copy in 10 Indian languages…');
+
+    const genRes = await fetch('/.netlify/functions/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ brand: S.brand, category: S.category })
+    });
+    const genData = await genRes.json();
+    if(genData.error) throw new Error(genData.error);
+    S.translations = genData.translations;
+
+    // Step 4
+    setStep(4); setStatus('Building widget code…');
+    S.embedCode = buildEmbedCode();
+
+    // Render
+    renderBrandCard();
+    renderCatCard();
+    renderGroupsCard();
+    renderLangStrip();
+    renderPreview();
+    document.getElementById('codeWrap').textContent = S.embedCode;
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' });
+    setStatus('✅ Widget generated successfully!');
+
+    // Mark all done
+    for(let i=1;i<=4;i++){ const d=document.getElementById('pd'+i); d.className='p-dot done'; d.textContent='✓'; }
+    document.getElementById('progressFill').style.width='100%';
+
+  } catch(e) {
+    setStatus('Error: ' + e.message, true);
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>✨</span> Generate Widget';
+  }
+}
+
+// ====================================================================
+// RENDER BRAND CARD
+// ====================================================================
+function renderBrandCard(){
+  const b = S.brand;
+  const primary = b.colors?.primary || '#6c63ff';
+  const initial = (b.name||'?').charAt(0).toUpperCase();
+  document.getElementById('brandBody').innerHTML = `
+    <div class="brand-hero">
+      ${b.logo
+        ? `<img class="brand-logo" src="${b.logo}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><div class="brand-logo" style="display:none;background:${primary};color:#fff">${initial}</div>`
+        : `<div class="brand-logo" style="background:${primary};color:#fff;font-size:22px">${initial}</div>`
+      }
+      <div>
+        <div class="brand-name">${b.name}</div>
+        ${b.tagline ? `<div class="brand-tagline">${b.tagline}</div>` : ''}
+        <div class="brand-url">🌐 ${b.domain}</div>
+      </div>
+    </div>
+    <div class="chips-row">
+      <div class="chip"><div class="swatch" style="background:${primary}"></div>${primary}</div>
+      <div class="chip">🏷️ ${DPDP_RULES[S.category]?.displayName || S.category}</div>
+      <div class="chip">📋 ${S.rules.purposeGroups.length} data groups</div>
+    </div>`;
+}
+
+// ====================================================================
+// RENDER CATEGORY CARD
+// ====================================================================
+function renderCatCard(){
+  const primary = S.brand.colors?.primary || '#6c63ff';
+  const conf = S.rules.confidence || 75;
+  document.getElementById('catBody').innerHTML = `
+    <div class="cat-banner" style="background:${primary}10;border-color:${primary}30">
+      <div class="cat-name">${DPDP_RULES[S.category]?.displayName || S.category}</div>
+      <div class="cat-desc">${S.rules.websiteDescription || ''}</div>
+      <div class="conf-row">
+        <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+        <div class="conf-label">${conf}% confidence</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6">
+      ${S.rules.purposeGroups.filter(g=>g.necessary).length} required · ${S.rules.purposeGroups.filter(g=>!g.necessary).length} optional · 10 languages generated
+    </div>`;
+}
+
+// ====================================================================
+// RENDER GROUPS CARD
+// ====================================================================
+function renderGroupsCard(){
+  const primary = S.brand.colors?.primary || '#6c63ff';
+  const pills = S.rules.purposeGroups.map(g => {
+    const tc = TAG_COLORS[g.id] || {bg:'#f3f4f6',text:'#374151'};
+    return `<span class="group-pill" style="background:${tc.bg};color:${tc.text};border-color:${tc.bg}">${g.label}${g.necessary?' 🔒':''}</span>`;
+  }).join('');
+  document.getElementById('groupsBody').innerHTML = `<div class="group-pills">${pills}</div>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.7">
+      🔒 = Always on (required by law). Others require user consent under DPDP Act 2023.
+    </div>`;
+}
+
+// ====================================================================
+// LANG STRIP
+// ====================================================================
+function renderLangStrip(){
+  document.getElementById('langStrip').innerHTML = LANG_LIST.map(([code,label]) =>
+    `<button class="lang-btn ${code===S.activeLang?'active':''}" onclick="switchLang('${code}')">${label}</button>`
+  ).join('');
+}
+
+function switchLang(code){
+  S.activeLang = code;
+  renderLangStrip();
+  renderPreview();
+}
+
+// ====================================================================
+// TABS
+// ====================================================================
+function switchTab(tab, el){
+  S.activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  S.expandedRow = null;
+  renderPreview();
+}
+
+// ====================================================================
+// PREVIEW RENDERER
+// ====================================================================
+function renderPreview(){
+  const stage = document.getElementById('previewStage');
+  if(!S.brand || !S.rules){ return; }
+  const primary = S.brand.colors?.primary || '#6c63ff';
+  const t = (S.translations && S.translations[S.activeLang]) || S.translations?.en || {};
+  const title = t.title || "We value your privacy";
+  const body = t.body || "We use cookies in compliance with India's DPDP Act 2023.";
+  const allowAll = t.allowAll || "Accept All";
+  const onlyNec = t.onlyNecessary || "Only Necessary";
+  const customise = t.customise || "Customise";
+  const powered = t.poweredBy || "Protected under DPDP Act 2023";
+
+  stage.innerHTML = `<div class="preview-bg"></div>` + (S.activeTab === 'banner' ? renderBannerPreview(primary, title, body, allowAll, onlyNec, customise, powered) : renderModalPreview(primary, title, body, allowAll, onlyNec, customise));
+}
+
+function renderBannerPreview(primary, title, body, allowAll, onlyNec, customise, powered){
+  const togglePills = S.rules.purposeGroups.map(g => {
+    const on = S.toggles[g.id] !== false;
+    return `<button class="w-tpill" onclick="previewToggle('${g.id}')"
+      style="border-color:${on ? primary+'60' : '#e0e0e0'};background:${on ? primary+'0d' : '#fafafa'}">
+      <span class="sw" style="background:${on?primary:'#ccc'}"><span class="k" style="left:${on?'10px':'1.5px'}"></span></span>
+      <span class="ic" style="background:${on?primary:'#ccc'}">${on?'✓':'✕'}</span>
+      ${g.label}
+    </button>`;
+  }).join('');
+
+  return `<div class="w-banner">
+    <div class="w-banner-hdr">
+      <div class="w-banner-ico" style="background:${primary}18;color:${primary}">🛡️</div>
+      <div class="w-banner-title">${title}</div>
+    </div>
+    <div class="w-banner-body">${body}</div>
+    <div class="w-toggles">${togglePills}</div>
+    <div class="w-btns">
+      <button class="w-btn" style="background:#f5f5f5;color:#555">${onlyNec}</button>
+      <button class="w-btn" style="background:#fff;color:${primary};border:1.5px solid ${primary}" onclick="switchTab('modal',document.getElementById('tabModal'))">${customise}</button>
+      <button class="w-btn" style="background:${primary};color:#fff">${allowAll}</button>
+    </div>
+    <div class="w-powered">🔒 ${powered}</div>
+  </div>`;
+}
+
+function renderModalPreview(primary, title, body, allowAll, onlyNec, customise){
+  const rows = S.rules.purposeGroups.map(g => {
+    const on = S.toggles[g.id] !== false;
+    const tc = TAG_COLORS[g.id] || {bg:'#f3f4f6',text:'#374151'};
+    const vendors = VENDORS_MAP[g.id] || [];
+    const isOpen = S.expandedRow === g.id;
+    return `<div class="w-row">
+      <div class="w-row-top" onclick="previewExpand('${g.id}')">
+        <span class="w-tag" style="background:${tc.bg};color:${tc.text}">${g.label}</span>
+        <span class="w-script-tag">Script tags</span>
+        <span class="w-row-space"></span>
+        ${g.necessary
+          ? `<span class="w-always">Always on</span>`
+          : `<div class="w-toggle" style="background:${on?primary:'#ccc'}" onclick="event.stopPropagation();previewToggle('${g.id}')">
+               <span class="k" style="left:${on?'17px':'3px'}"></span>
+             </div>`
+        }
+        <span class="w-chevron" style="transform:${isOpen?'rotate(180deg)':'none'}">▼</span>
+      </div>
+      ${isOpen ? `<div class="w-detail">
+        <div class="w-detail-desc">${g.description}</div>
+        ${vendors.length ? `<div class="w-vendors-title">Data Processors</div>
+          <table class="w-vendor-table">${vendors.map(v=>`<tr>
+            <td>${v.n}<span class="w-vcount">${v.c}</span></td>
+            <td style="text-align:right"><span class="w-ext">↗</span></td>
+          </tr>`).join('')}</table>` : ''}
+        <div class="w-dp-wrap">${g.dataPoints.map(dp=>`<span class="w-dp">${dp}</span>`).join('')}</div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<div class="w-modal-wrap">
+    <div class="w-mhdr">
+      <div class="w-mhdr-top">
+        <div class="w-mhdr-ico" style="background:${primary}18">🛡️</div>
+        <h3>${title}</h3>
+      </div>
+      <p>${S.brand.name} · DPDP Act 2023 Compliant</p>
+      <div class="w-trust">🇮🇳 Your data is protected under India's Digital Personal Data Protection Act 2023. You may withdraw consent at any time.</div>
+    </div>
+    <div class="w-mbody">${rows}</div>
+    <div class="w-mfoot">
+      <button class="w-mfbtn" style="background:#f5f5f5;color:#555">${onlyNec}</button>
+      <button class="w-mfbtn" style="background:#fff;color:${primary};border:1.5px solid ${primary}">${customise}</button>
+      <button class="w-mfbtn" style="background:${primary};color:#fff">${allowAll}</button>
+    </div>
+  </div>`;
+}
+
+function previewToggle(id){
+  if(S.rules.purposeGroups.find(g=>g.id===id)?.necessary) return;
+  S.toggles[id] = !S.toggles[id];
+  renderPreview();
+}
+function previewExpand(id){
+  S.expandedRow = S.expandedRow === id ? null : id;
+  renderPreview();
+}
+
+// ====================================================================
+// EMBED CODE BUILDER
+// ====================================================================
+function buildEmbedCode(){
+  const primary = S.brand.colors?.primary || '#6c63ff';
+  return `<!-- DPDP Consent Widget | ${S.brand.name} | DPDP Act 2023 Compliant -->
+<script>
+(function(){
+  var B={name:${JSON.stringify(S.brand.name)},primary:${JSON.stringify(primary)}};
+  var G=${JSON.stringify(S.rules.purposeGroups)};
+  var V=${JSON.stringify(VENDORS_MAP)};
+  var TC=${JSON.stringify(TAG_COLORS)};
+  var T=${JSON.stringify(S.translations||{})};
+  var LANGS=[['en','EN'],['hi','हिंदी'],['bn','বাংলা'],['te','తెలుగు'],['mr','मराठी'],['ta','தமிழ்'],['gu','ગુજરાતી'],['kn','ಕನ್ನಡ'],['ml','മലയാളം'],['pa','ਪੰਜਾਬੀ'],['or','ଓଡ଼ିଆ']];
+  var lang='en',expanded=null,toggles={};
+  G.forEach(function(g){toggles[g.id]=true;});
+
+  function t(k){var d=T[lang]||T['en']||{};return d[k]||{title:'We value your privacy',body:"We use cookies in compliance with India's DPDP Act 2023.",allowAll:'Accept All',onlyNecessary:'Only Necessary',customise:'Customise',poweredBy:'Protected under DPDP Act 2023'}[k]||k;}
+
+  function save(type){
+    var p={};
+    if(type==='all')G.forEach(function(g){p[g.id]=true;});
+    else if(type==='necessary')G.forEach(function(g){p[g.id]=g.necessary;});
+    else G.forEach(function(g){p[g.id]=toggles[g.id];});
+    localStorage.setItem('dpdp_consent',JSON.stringify({v:1,date:new Date().toISOString(),prefs:p}));
+    window.DPDPConsent={prefs:p,hasConsent:function(id){return p[id]===true;}};
+    document.dispatchEvent(new CustomEvent('dpdp:consent',{detail:p}));
+    hide('dpdp-banner');hide('dpdp-modal');
+  }
+
+  function hide(id){var el=document.getElementById(id);if(el)el.style.display='none';}
+  function show(id){var el=document.getElementById(id);if(el)el.style.display='flex';}
+  function tc(id){var c=TC[id]||{bg:'#f3f4f6',text:'#374151'};return 'background:'+c.bg+';color:'+c.text;}
+
+  function renderBanner(){
+    var h='<div id="dpdp-banner" style="position:fixed;bottom:20px;right:20px;width:300px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.18);padding:18px;z-index:999999;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;border:1.5px solid #f0f0f0">';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px"><div style="width:32px;height:32px;border-radius:10px;background:'+B.primary+'18;display:flex;align-items:center;justify-content:center;font-size:16px">🛡️</div>';
+    h+='<div style="font-size:12.5px;font-weight:700;color:#111;line-height:1.3">'+t('title')+'</div></div>';
+    h+='<div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px">';
+    LANGS.forEach(function(l){h+='<button onclick="window._dpdpLang(\''+l[0]+'\')" style="font-size:8.5px;padding:2px 6px;border-radius:7px;border:1px solid #ddd;background:'+(lang===l[0]?B.primary:'#fff')+';color:'+(lang===l[0]?'#fff':'#666')+';cursor:pointer;font-family:inherit">'+l[1]+'</button>';});
+    h+='</div>';
+    h+='<p style="font-size:10.5px;color:#555;line-height:1.55;margin-bottom:11px">'+t('body')+'</p>';
+    h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px">';
+    G.forEach(function(g){
+      var on=g.necessary||toggles[g.id];
+      h+='<button onclick="'+(!g.necessary?'window._dpdpToggle(\''+g.id+'\')':'')+'" style="display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:600;padding:4px 9px;border-radius:20px;border:1.5px solid '+(on?B.primary+'60':'#e0e0e0')+';background:'+(on?B.primary+'0d':'#fafafa')+';cursor:'+(g.necessary?'default':'pointer')+';font-family:inherit">';
+      h+='<span style="position:relative;width:22px;height:13px;border-radius:7px;background:'+(on?B.primary:'#ccc')+';display:inline-block;flex-shrink:0"><span style="position:absolute;top:1.5px;left:'+(on?'10px':'1.5px')+';width:10px;height:10px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span></span>';
+      h+='<span style="width:13px;height:13px;border-radius:50%;background:'+(on?B.primary:'#ccc')+';color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:800;flex-shrink:0">'+(on?'✓':'✕')+'</span>';
+      h+=g.label+'</button>';
+    });
+    h+='</div>';
+    h+='<div style="display:flex;gap:5px">';
+    h+='<button onclick="window._dpdpSave(\'necessary\')" style="flex:1;padding:8px 4px;border-radius:9px;font-size:9.5px;font-weight:700;border:1.5px solid #ddd;background:#fff;color:#555;cursor:pointer;font-family:inherit">'+t('onlyNecessary')+'</button>';
+    h+='<button onclick="window._dpdpModal()" style="flex:1;padding:8px 4px;border-radius:9px;font-size:9.5px;font-weight:700;border:1.5px solid '+B.primary+';background:#fff;color:'+B.primary+';cursor:pointer;font-family:inherit">'+t('customise')+'</button>';
+    h+='<button onclick="window._dpdpSave(\'all\')" style="flex:1;padding:8px 4px;border-radius:9px;font-size:9.5px;font-weight:700;border:none;background:'+B.primary+';color:#fff;cursor:pointer;font-family:inherit">'+t('allowAll')+'</button>';
+    h+='</div><div style="margin-top:8px;font-size:8.5px;color:#bbb;text-align:center">🔒 '+t('poweredBy')+'</div></div>';
+    return h;
+  }
+
+  function renderModal(){
+    var h='<div id="dpdp-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000000;align-items:center;justify-content:center;padding:16px">';
+    h+='<div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">';
+    h+='<div style="padding:18px 20px 12px;border-bottom:1px solid #f0f0f0;flex-shrink:0">';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:5px"><div style="width:32px;height:32px;border-radius:10px;background:'+B.primary+'18;display:flex;align-items:center;justify-content:center;font-size:16px">🛡️</div>';
+    h+='<div><div style="font-size:14px;font-weight:700;color:#111">'+t('title')+'</div><div style="font-size:10px;color:#777">'+B.name+' · DPDP Act 2023</div></div></div>';
+    h+='<p style="font-size:10.5px;color:#555;line-height:1.5">'+t('body')+'</p>';
+    h+='<div style="display:flex;align-items:center;gap:5px;background:#f4f3ff;border:1px solid #e0dcff;padding:7px 10px;border-radius:8px;margin-top:7px;font-size:9.5px;color:#555">🇮🇳 Your data is protected under India\'s Digital Personal Data Protection Act 2023.</div>';
+    h+='</div>';
+    h+='<div style="overflow-y:auto;flex:1;padding:10px 12px">';
+    G.forEach(function(g){
+      var on=g.necessary||toggles[g.id];
+      var isOpen=expanded===g.id;
+      var vc=V[g.id]||[];
+      h+='<div style="border:1px solid #f0f0f0;border-radius:11px;margin-bottom:7px;overflow:hidden">';
+      h+='<div onclick="window._dpdpExpand(\''+g.id+'\')" style="display:flex;align-items:center;gap:6px;padding:9px 11px;cursor:pointer;background:#fff">';
+      h+='<span style="font-size:8px;font-weight:700;padding:2px 7px;border-radius:10px;'+tc(g.id)+';flex-shrink:0">'+g.label+'</span>';
+      h+='<span style="font-size:8px;background:#f3f4f6;color:#555;padding:2px 6px;border-radius:7px;flex-shrink:0">Script tags</span>';
+      h+='<span style="flex:1"></span>';
+      if(g.necessary){h+='<span style="font-size:8.5px;color:#999;font-style:italic;margin-right:4px">Always on</span>';}
+      else{h+='<div onclick="event.stopPropagation();window._dpdpToggle(\''+g.id+'\')" style="width:34px;height:19px;border-radius:10px;background:'+(on?B.primary:'#ccc')+';position:relative;cursor:pointer;flex-shrink:0"><span style="position:absolute;top:2.5px;left:'+(on?'17px':'3px')+';width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span></div>';}
+      h+='<span style="font-size:10px;color:#ccc;margin-left:4px">'+(isOpen?'▲':'▼')+'</span>';
+      h+='</div>';
+      if(isOpen){
+        h+='<div style="padding:10px 12px 12px;background:#fafafa;border-top:1px solid #f0f0f0">';
+        h+='<p style="font-size:10.5px;color:#555;line-height:1.5;margin-bottom:8px">'+g.description+'</p>';
+        if(vc.length){
+          h+='<div style="font-size:8.5px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Data Processors</div>';
+          h+='<table style="width:100%;border-collapse:collapse;font-size:9.5px">';
+          vc.forEach(function(v){h+='<tr><td style="padding:4px 0;border-bottom:1px solid #f0f0f0;color:#333">'+v.n+'<span style="background:#eee;color:#555;font-size:8px;padding:1px 5px;border-radius:6px;font-weight:600;margin-left:5px">'+v.c+'</span></td><td style="text-align:right;color:#bbb">↗</td></tr>';});
+          h+='</table>';
+        }
+        h+='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px">';
+        g.dataPoints.forEach(function(dp){h+='<span style="font-size:9px;background:#f0f0f0;color:#555;padding:3px 7px;border-radius:7px">'+dp+'</span>';});
+        h+='</div></div>';
+      }
+      h+='</div>';
+    });
+    h+='</div>';
+    h+='<div style="padding:11px 14px;border-top:1px solid #f0f0f0;display:flex;gap:7px;flex-shrink:0">';
+    h+='<button onclick="window._dpdpSave(\'necessary\')" style="flex:1;padding:9px;border-radius:9px;font-size:10px;font-weight:700;border:1.5px solid #ddd;background:#fff;color:#555;cursor:pointer;font-family:inherit">'+t('onlyNecessary')+'</button>';
+    h+='<button onclick="window._dpdpSave(\'selection\')" style="flex:1;padding:9px;border-radius:9px;font-size:10px;font-weight:700;border:1.5px solid '+B.primary+';background:#fff;color:'+B.primary+';cursor:pointer;font-family:inherit">'+t('customise')+'</button>';
+    h+='<button onclick="window._dpdpSave(\'all\')" style="flex:1;padding:9px;border-radius:9px;font-size:10px;font-weight:700;border:none;background:'+B.primary+';color:#fff;cursor:pointer;font-family:inherit">'+t('allowAll')+'</button>';
+    h+='</div></div></div>';
+    return h;
+  }
+
+  function renderFab(){
+    return '<button id="dpdp-fab" onclick="document.getElementById(\'dpdp-banner\').style.display=\'block\'" style="position:fixed;bottom:20px;left:20px;width:44px;height:44px;border-radius:50%;background:'+B.primary+';color:#fff;border:none;font-size:20px;cursor:pointer;z-index:999998;box-shadow:0 4px 16px rgba(0,0,0,.25)">🛡️</button>';
+  }
+
+  function mount(){
+    if(localStorage.getItem('dpdp_consent'))return;
+    var root=document.createElement('div');
+    root.id='dpdp-root';
+    root.innerHTML=renderBanner()+renderModal()+renderFab();
+    document.body.appendChild(root);
+  }
+
+  function rerender(){
+    var r=document.getElementById('dpdp-root');
+    if(!r)return;
+    var modalOpen=document.getElementById('dpdp-modal')&&document.getElementById('dpdp-modal').style.display==='flex';
+    r.innerHTML=renderBanner()+renderModal()+renderFab();
+    if(modalOpen)document.getElementById('dpdp-modal').style.display='flex';
+  }
+
+  window._dpdpSave=function(t){save(t);};
+  window._dpdpModal=function(){show('dpdp-modal');};
+  window._dpdpToggle=function(id){if(!G.find(function(g){return g.id===id;}).necessary){toggles[id]=!toggles[id];rerender();}};
+  window._dpdpExpand=function(id){expanded=expanded===id?null:id;rerender();};
+  window._dpdpLang=function(l){lang=l;rerender();};
+  window.DPDPConsent={reset:function(){localStorage.removeItem('dpdp_consent');mount();}};
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
+  else mount();
+})();
+<\/script>`;
+}
+
+// ====================================================================
+// COPY / DOWNLOAD
+// ====================================================================
+function copyCode(){
+  if(!S.embedCode){ return; }
+  navigator.clipboard.writeText(S.embedCode).then(()=>{
+    const btn = event.target;
+    btn.textContent = '✅ Copied!';
+    setTimeout(()=>btn.textContent='📋 Copy Code', 2000);
+  });
+}
+
+function dlJs(){
+  if(!S.embedCode) return;
+  const js = S.embedCode.replace(/<!--[\s\S]*?-->\n?/g,'').replace(/<script>\n?/,'').replace(/\n?<\/script>/,'');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+  a.download = `dpdp-consent-${S.brand?.name?.toLowerCase().replace(/\s+/g,'-') || 'widget'}.js`;
+  a.click();
+}
+
+function dlHtml(){
+  if(!S.embedCode) return;
+  const html = `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>${S.brand?.name || 'Brand'} — DPDP Consent Widget Test</title></head>
+<body style="font-family:sans-serif;padding:40px;background:#f8f8ff">
+  <h1>${S.brand?.name || 'Brand'} — DPDP Consent Widget</h1>
+  <p style="color:#666;margin-top:8px">The consent banner will appear in the bottom-right corner. Open browser console to listen for <code>dpdp:consent</code> events.</p>
+  ${S.embedCode}
+  <script>document.addEventListener('dpdp:consent',function(e){console.log('Consent saved:',e.detail);});<\/script>
+</body>
+</html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download = `dpdp-test-${S.brand?.name?.toLowerCase().replace(/\s+/g,'-') || 'page'}.html`;
+  a.click();
+}
+
+// Enter key on URL input
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') generate();
+});
+</script>
+</body>
+</html>
